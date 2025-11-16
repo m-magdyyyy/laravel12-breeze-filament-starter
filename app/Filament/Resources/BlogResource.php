@@ -8,15 +8,20 @@ use App\Models\Blog;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Set;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\SpatieTagsInput;
+use Filament\Forms\Components\FileUpload;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
+use Filament\Tables\Columns\SpatieTagsColumn;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Filters\Filter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
@@ -28,10 +33,17 @@ class BlogResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
 
+    protected static ?string $navigationGroup = 'Blog';
+
+    protected static ?int $navigationSort = 2;
+
     public static function form(Form $form): Form
     {
         return $form
             ->schema([
+                FileUpload::make('image')
+                    ->image()
+                    ->columnSpanFull(),
                 TextInput::make('title')
                     ->label('Title')
                     ->required()
@@ -48,6 +60,13 @@ class BlogResource extends Resource
                     ->required()
                     ->maxLength(512)
                     ->unique(ignoreRecord: true),
+                Select::make('category_id')
+                    ->label('Category')
+                    ->relationship('category', 'name')
+                    ->searchable()
+                    ->required(),
+                SpatieTagsInput::make('tags')
+                    ->columnSpanFull(),
                 Textarea::make('short_desc')
                     ->label('Short description')
                     ->required()
@@ -70,11 +89,17 @@ class BlogResource extends Resource
     {
         return $table
             ->columns([
+                ImageColumn::make('image'),
                 TextColumn::make('title')
                     ->label('Title')
                     ->searchable(),
                 TextColumn::make('slug')
                     ->label('Slug'),
+                TextColumn::make('category.name')
+                    ->label('Category')
+                    ->sortable()
+                    ->searchable(),
+                SpatieTagsColumn::make('tags'),
                 ToggleColumn::make('status')
                     ->label('Published'),
                 TextColumn::make('created_at')
